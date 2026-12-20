@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas Scratch &amp; Win – Glamorous Glory Studioz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#0b2a22;--bg2:#06150f;--gold:#e6c36a;--gold2:#b8903a;--txt:#f6ecd0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,"Times New Roman",serif;color:var(--txt);background:radial-gradient(circle at top,var(--bg),var(--bg2));display:flex;justify-content:center;padding:20px 16px;-webkit-user-select:none;user-select:none}
+.wrap{width:100%;max-width:420px;text-align:center}
+h1{font-size:26px;margin:6px 0 2px;color:var(--gold);letter-spacing:.5px}
+.brand{font-size:13px;letter-spacing:3px;text-transform:uppercase;opacity:.8}
+.sub{margin:8px 0 18px;font-size:15px;opacity:.9}
+.box{border:1.5px solid var(--gold2);border-radius:16px;padding:18px;background:rgba(0,0,0,.25)}
+input{width:100%;font-size:20px;padding:12px;text-align:center;border-radius:10px;border:1.5px solid var(--gold2);background:#04100b;color:var(--gold);font-family:inherit}
+button{margin-top:12px;width:100%;font-size:17px;padding:13px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1c00;font-weight:bold;font-family:inherit;cursor:pointer}
+button.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold2)}
+.err{color:#ff9d8a;font-size:14px;min-height:18px;margin-top:8px}
+#card{display:none}
+.scratch{position:relative;width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;border:2px solid var(--gold);margin:6px 0 12px}
+.prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;background:linear-gradient(135deg,#fff4dc,#f2c9c0 55%,#d9958a);color:#4a1f1a}
+.prize b{font-size:24px;line-height:1.2}.prize span{font-size:14px;margin-top:6px}
+.prize.lose{background:linear-gradient(135deg,#f6ecd0,#d8cfae);color:#18382d}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#result{display:none;margin-top:6px;font-size:15px;line-height:1.5}
+#result .big{font-size:20px;color:var(--gold);margin-bottom:6px}
+.small{font-size:12px;opacity:.7;margin-top:16px;line-height:1.5}
+a{color:var(--gold)}
+#conf{position:fixed;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Glamorous Glory Studioz</div>
+  <h1>🎄 Christmas Scratch &amp; Win</h1>
+  <div class="sub">5 lucky winners get a <b>FREE Rose Gold Membership</b></div>
+  <div class="box" id="entry">
+    <div style="margin-bottom:10px">Enter your scratch card number</div>
+    <input id="num" type="number" inputmode="numeric" placeholder="e.g. 25" min="1">
+    <div class="err" id="err"></div>
+    <button id="go">Get My Card</button>
+  </div>
+  <div class="box" id="card">
+    <div id="cardno" style="font-size:14px;opacity:.85;margin-bottom:8px"></div>
+    <div class="scratch"><div class="prize" id="prize"></div><canvas id="cv"></canvas></div>
+    <div id="hint">✨ Scratch the gold panel with your finger ✨</div>
+    <div id="result"></div>
+  </div>
+  <div class="small">Glamorous Glory Studioz, Haridwar · Call / WhatsApp 6397204146<br>One card per customer. Winners must show this screen at the studio. Management decision is final.</div>
+</div>
+<canvas id="conf"></canvas>
+<script>
+var TOTAL_CARDS=100;
+var WINNERS_KEY="7,86,14,32,92";
+var PHONE="916397204146";
+var WIN=WINNERS_KEY.split(",").map(function(s){return parseInt(s.split("").reverse().join(""),10)});
+var $=function(id){return document.getElementById(id)};
+var cv=$("cv"),ctx,done=false,drawing=false,num=0,isWin=false;
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function start(n){num=n;isWin=WIN.indexOf(n)>-1;$("entry").style.display="none";$("card").style.display="block";$("cardno").textContent="Card No. "+n;var p=$("prize");if(isWin){p.className="prize";p.innerHTML="<b>🎉 YOU WON! 🎉</b><b>Rose Gold<br>Membership</b><span>FREE – worth every glow</span>"}else{p.className="prize lose";p.innerHTML="<b>Thank you!</b><span>Not a winner this time</span>"}if(store("gg_done_"+n)==="1"){done=true;cv.style.display="none";$("hint").style.display="none";showResult(false);return}setup()}
+function setup(){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx=cv.getContext("2d");ctx.scale(d,d);var g=ctx.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,"#f3d98b");g.addColorStop(.5,"#b8903a");g.addColorStop(1,"#e6c36a");ctx.fillStyle=g;ctx.fillRect(0,0,r.width,r.height);ctx.fillStyle="rgba(90,60,0,.55)";ctx.font="bold 20px Georgia,serif";ctx.textAlign="center";ctx.fillText("SCRATCH HERE",r.width/2,r.height/2-4);ctx.font="14px Georgia,serif";ctx.fillText("Glamorous Glory Studioz",r.width/2,r.height/2+20);ctx.globalCompositeOperation="destination-out"}
+function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function scratch(e){if(!drawing||done)return;var p=pos(e);ctx.beginPath();ctx.arc(p.x,p.y,22,0,Math.PI*2);ctx.fill()}
+cv.addEventListener("pointerdown",function(e){drawing=true;cv.setPointerCapture(e.pointerId);scratch(e);e.preventDefault()});cv.addEventListener("pointermove",function(e){scratch(e);e.preventDefault()});function up(){if(!drawing)return;drawing=false;check()}cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+function check(){if(done)return;var d=ctx.getImageData(0,0,cv.width,cv.height).data,c=0,t=0;for(var i=3;i<d.length;i+=64){t++;if(d[i]===0)c++}if(c/t>.5){done=true;cv.style.transition="opacity .5s";cv.style.opacity=0;setTimeout(function(){cv.style.display="none"},500);store("gg_done_"+num,"1");showResult(true)}}
+function showResult(anim){$("hint").style.display="none";var r=$("result");r.style.display="block";if(isWin){var msg=encodeURIComponent("Hi Glamorous Glory Studioz! I won the Christmas Scratch Card (Card No. "+num+"). I would like to claim my FREE Rose Gold Membership.");r.innerHTML='<div class="big">Congratulations! 🌹</div>You have won a <b>FREE Rose Gold Membership</b>.<br>Tap below to claim it, and show this screen at the studio.<a href="https://wa.me/'+PHONE+'?text='+msg+'" style="text-decoration:none"><button>Claim on WhatsApp</button></a>';if(anim)confetti()}else{r.innerHTML='<div class="big">Better luck next time 💛</div>Thank you for playing! Enjoy our <b>Nail Love Days</b> offer: free 2-finger nail art on every nail extension service.<a href="https://wa.me/'+PHONE+'" style="text-decoration:none"><button class="ghost">Book on WhatsApp</button></a>'}}
+function confetti(){var c=$("conf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;var cols=["#e6c36a","#f2c9c0","#d9958a","#fff4dc","#2e8b6a"],ps=[];for(var i=0;i<140;i++)ps.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*4,s:4+Math.random()*6,k:cols[i%5],w:Math.random()*6});var f=0;(function a(){x.clearRect(0,0,c.width,c.height);ps.forEach(function(p){p.y+=p.v;p.x+=Math.sin(p.w+=.05)*2;x.fillStyle=p.k;x.fillRect(p.x,p.y,p.s,p.s*.6)});if(++f<260)requestAnimationFrame(a);else x.clearRect(0,0,c.width,c.height)})()}
+$("go").addEventListener("click",go);$("num").addEventListener("keydown",function(e){if(e.key=== "Enter")go()});function go(){var n=parseInt($("num").value,10);if(!n||n<1||n>TOTAL_CARDS){$("err").textContent="Please enter a valid card number (1 to "+TOTAL_CARDS+")";return}start(n)}var h=parseInt(location.hash.replace("#",""),10);if(h>=1&&h<=TOTAL_CARDS){start(h)}
+</script>
+</body>
+</html>
